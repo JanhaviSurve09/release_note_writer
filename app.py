@@ -179,6 +179,31 @@ header[data-testid="stHeader"] {
     color: white;
 }
 
+/* Keep expanders readable in the dark theme */
+div[data-testid="stExpander"] {
+    background-color: #111C30 !important;
+    border: 1px solid #263650 !important;
+    border-radius: 10px !important;
+}
+
+div[data-testid="stExpander"] details,
+div[data-testid="stExpander"] summary {
+    background-color: #111C30 !important;
+    color: #EDF3FC !important;
+}
+
+div[data-testid="stExpander"] summary p,
+div[data-testid="stExpander"] summary span,
+div[data-testid="stExpander"] summary svg {
+    color: #EDF3FC !important;
+    fill: #EDF3FC !important;
+}
+
+div[data-testid="stExpander"] [data-testid="stMarkdownContainer"] p {
+    color: #DCE8FA !important;
+}
+
+
 .stDownloadButton > button {
     background: #16243A;
     color: #DCE8FA;
