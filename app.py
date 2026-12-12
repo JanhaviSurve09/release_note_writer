@@ -422,7 +422,7 @@ if "release_result" in st.session_state:
     if result.warnings:
         with st.expander("View warnings"):
             for item in result.warnings:
-                st.warning(item)
+                st.write(f"• {item}")
 
     # -------------------- EXPORT --------------------
 
