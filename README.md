@@ -2,13 +2,13 @@
 
 An AI-powered application that transforms technical Git commit messages into clear, structured and user-friendly software release notes.
 
-Built using Python, Streamlit, Ollama, Llama 3.2 and Pydantic.
+Built using Python, Streamlit, Groq API, Ollama and Pydantic.
 
 ## Overview
 
 Software developers often write technical Git commit messages that are difficult for non-technical users to understand.
 
-Release Note Writer simplifies this process by analysing commit messages with a local Large Language Model (LLM) and generating structured release notes.
+Release Note Writer simplifies this process by analysing commit messages using an AI language model and generating structured release notes.
 
 The application organizes changes into three categories:
 
@@ -16,18 +16,20 @@ The application organizes changes into three categories:
 - Bug Fixes
 - Improvements
 
-It also identifies unclear or suspicious commit messages and supports exporting the generated release notes in Markdown and JSON formats.
+It also handles unclear and suspicious commit messages, validates AI-generated responses and supports exporting release notes in Markdown and JSON formats.
 
 ## Features
 
 - AI-powered release note generation.
-- Local LLM integration using Ollama and Llama 3.2.
+- Groq API integration for hosted AI generation.
+- Local LLM support using Ollama and Llama 3.2.
 - Automatic categorization of commit messages.
 - Structured output using Pydantic models.
 - Input validation and error handling.
-- Detection and exclusion of certain suspicious instruction-like messages.
+- Detection and exclusion of suspicious instruction-like messages.
 - Handling of unclear or unsupported commits.
 - Duplicate category merging.
+- Removal of placeholder AI-generated items.
 - Markdown and JSON export.
 - Automated testing using Pytest.
 
@@ -37,8 +39,10 @@ It also identifies unclear or suspicious commit messages and supports exporting 
 |---|---|
 | Python 3 | Core application logic |
 | Streamlit | User interface |
+| Groq API | Hosted AI text generation |
+| GPT-OSS-20B | AI model used through Groq |
 | Ollama | Local LLM runtime |
-| Llama 3.2 (3B) | AI text generation |
+| Llama 3.2 (3B) | Local AI model |
 | Pydantic | Output validation and data modelling |
 | JSON | Structured data representation |
 | Pytest | Automated testing |
@@ -49,12 +53,31 @@ It also identifies unclear or suspicious commit messages and supports exporting 
 1. The user enters Git commit messages.
 2. The application validates the input.
 3. Empty, unclear and suspicious messages are handled.
-4. Supported commit messages are passed to the Llama model.
-5. The model generates structured release note data.
-6. Pydantic validates the generated response.
-7. Duplicate categories and placeholder entries are handled.
-8. The application displays the release notes.
-9. Users can download the output as Markdown or JSON.
+4. Supported commit messages are passed to the configured AI provider.
+5. The AI model generates release note content.
+6. The response is normalized into the expected structure when necessary.
+7. Pydantic validates the generated response.
+8. Duplicate categories and placeholder entries are handled.
+9. The application displays the generated release notes.
+10. Users can download the output as Markdown or JSON.
+
+## AI Provider Configuration
+
+The application supports two AI providers:
+
+**Groq API**
+- Used for hosted deployment.
+- Uses the `openai/gpt-oss-20b` model.
+- Requires a `GROQ_API_KEY` secret.
+
+**Ollama**
+- Supports local AI generation.
+- Uses the `llama3.2:3b` model.
+- Requires Ollama to be installed and running locally.
+
+The hosted Streamlit application uses Groq because it cannot access the Ollama service running on a user's personal computer.
+
+Never commit API keys or other secrets to GitHub.
 
 ## Project Structure
 
@@ -86,106 +109,4 @@ release-note-writer/
 │
 └── docs/
     └── implementation_notes.md
-```
 
-## Installation and Setup
-
-### Prerequisites
-
-- Python 3.10 or later
-- Git
-- Ollama
-
-### 1. Clone the repository
-
-```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
-cd release-note-writer
-```
-
-Replace the placeholder with the actual repository URL.
-
-### 2. Create a virtual environment
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-```
-
-### 3. Install dependencies
-
-```bash
-pip install -r requirements.txt
-```
-
-### 4. Install and run the Llama model
-
-Install Ollama from:
-
-https://ollama.com/
-
-Download the model:
-
-```bash
-ollama pull llama3.2:3b
-```
-
-Make sure the Ollama service is running.
-
-### 5. Start the application
-
-```bash
-streamlit run app.py
-```
-
-The application will open in your browser.
-
-## Running Tests
-
-Run the automated test suite:
-
-```bash
-python -m pytest -v
-```
-
-The current test suite covers:
-
-- Empty commit input.
-- Invalid input types.
-- Non-string commit messages.
-- Unclear commit messages.
-- Suspicious instruction-like messages.
-- Valid release note generation.
-- Removal of placeholder AI output.
-
-## Output Formats
-
-The application supports two export formats:
-
-- **Markdown (.md):** Suitable for documentation and release announcements.
-- **JSON (.json):** Suitable for structured data processing and integration.
-
-## Limitations
-
-- The current implementation recognizes `feat`, `fix`, `perf` and `refactor` commit prefixes.
-- The local Llama model must be available through Ollama.
-- AI-generated output may require human review.
-- Suspicious-message detection uses a limited set of pattern checks. It is not a complete prompt-injection security solution.
-- The current application is designed as a prototype and does not include GitHub repository API integration.
-
-## Future Improvements
-
-- Support direct GitHub repository integration.
-- Add version and release date management.
-- Support more commit conventions.
-- Improve prompt-injection resistance.
-- Add more LLM providers for hosted deployment.
-- Include downloadable PDF release notes.
-
-## Author
-
-Developed as an individual Generative AI technical assessment project.
-
-## Project Status
-
-Prototype development and automated testing completed. Public deployment and final documentation verification are pending.
