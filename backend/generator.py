@@ -118,6 +118,46 @@ def generate_with_groq(commit_data: str) -> str:
     return response.choices[0].message.content
 
 
+
+def normalize_ai_response(raw_response: str) -> dict:
+    """Convert supported AI JSON formats into the expected structure."""
+
+    data = json.loads(raw_response)
+
+    if not isinstance(data, dict):
+        raise ValueError("The AI response must be a JSON object.")
+
+    if "sections" not in data:
+        categories = ["New Features", "Bug Fixes", "Improvements"]
+        sections = []
+
+        for category in categories:
+            items = data.get(category, [])
+
+            if isinstance(items, str):
+                items = [items]
+
+            if isinstance(items, list) and items:
+                sections.append({
+                    "category": category,
+                    "items": items
+                })
+
+        data = {
+            "title": "Software Release Notes",
+            "summary": (
+                "This release includes the changes listed below."
+                if sections
+                else "No sufficiently clear user-facing changes were found."
+            ),
+            "sections": sections,
+            "uncertainties": data.get("uncertainties", []),
+            "warnings": data.get("warnings", [])
+        }
+
+    return data
+
+
 def generate_release_notes(commits: list[str]) -> ReleaseNote:
     """Generate and validate release notes using a local or hosted model."""
 
@@ -187,7 +227,8 @@ def generate_release_notes(commits: list[str]) -> ReleaseNote:
         else:
             raw_response = generate_with_ollama(commit_data)
 
-        result = ReleaseNote.model_validate_json(raw_response)
+        parsed_response = normalize_ai_response(raw_response)
+        result = ReleaseNote.model_validate(parsed_response)
 
     except Exception as error:
         raise RuntimeError(

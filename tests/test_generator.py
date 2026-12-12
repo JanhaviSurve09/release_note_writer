@@ -144,4 +144,33 @@ def test_duplicate_categories_are_merged(monkeypatch):
         "Google login added",
         "Profile editing added"
     ]
+def test_category_based_ai_response_is_normalized(monkeypatch):
+    from backend.generator import generate_release_notes
+    import json
+
+    category_response = {
+        "New Features": ["Google login authentication"],
+        "Bug Fixes": ["Password validation fix"],
+        "Improvements": ["Faster dashboard loading"]
+    }
+
+    monkeypatch.setattr(
+        "backend.generator.get_groq_api_key",
+        lambda: "test-key"
+    )
+
+    monkeypatch.setattr(
+        "backend.generator.generate_with_groq",
+        lambda commits: json.dumps(category_response)
+    )
+
+    result = generate_release_notes([
+        "feat: add Google login",
+        "fix: resolve password validation",
+        "perf: improve dashboard loading"
+    ])
+
+    assert result.title == "Software Release Notes"
+    assert len(result.sections) == 3
+    assert result.sections[0].category == "New Features"
 
