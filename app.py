@@ -448,6 +448,6 @@ if "release_result" in st.session_state:
 st.markdown("""
 <div class="footer">
     RELEASE NOTE WRITER &nbsp;·&nbsp;
-    Built with Python, Streamlit, Ollama and Pydantic
+    Built with Python, Streamlit, Groq, Ollama and Pydantic
 </div>
 """, unsafe_allow_html=True)
