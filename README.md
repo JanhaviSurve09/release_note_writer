@@ -4,6 +4,11 @@ An AI-powered application that transforms technical Git commit messages into cle
 
 Built using Python, Streamlit, Groq API, Ollama and Pydantic.
 
+## Live Application
+
+Try Release Note Writer here: https://release-note-writer.streamlit.app
+
+
 ## Overview
 
 Software developers often write technical Git commit messages that are difficult for non-technical users to understand.
