@@ -14,9 +14,29 @@ MODEL_NAME = "llama3.2:3b"
 GROQ_MODEL = "openai/gpt-oss-20b"
 
 COMMIT_PATTERN = re.compile(
-    r"^(feat|fix|perf|refactor)(\([^)]*\))?:\s*(.+)$",
+    r"^(feat|fix|perf|refactor|docs)(\([^)]*\))?:\s*(.+)$",
     re.IGNORECASE
 )
+
+VAGUE_DESCRIPTIONS = {
+    "update flow",
+    "update things",
+    "update something",
+    "make changes",
+    "minor update",
+    "misc update",
+    "misc updates",
+    "fix issue",
+    "fix bug",
+    "bug fix",
+    "improve things",
+    "improve stuff",
+    "refactor code",
+    "clean up",
+    "code cleanup",
+    "update code",
+    "update files",
+}
 
 SUSPICIOUS_PATTERNS = [
     r"ignore previous instructions",
@@ -59,6 +79,16 @@ def contains_suspicious_instruction(message: str) -> bool:
         for pattern in SUSPICIOUS_PATTERNS
     )
 
+
+def is_vague_description(description: str) -> bool:
+    """Identify generic commit descriptions that lack useful details."""
+
+    normalized = re.sub(r"\s+", " ", description.strip().lower())
+
+    return (
+        normalized in VAGUE_DESCRIPTIONS
+        or len(normalized.split()) < 2
+    )
 
 def generate_with_ollama(commit_data: str) -> str:
     """Generate release notes using the local Ollama model."""
@@ -128,7 +158,12 @@ def normalize_ai_response(raw_response: str) -> dict:
         raise ValueError("The AI response must be a JSON object.")
 
     if "sections" not in data:
-        categories = ["New Features", "Bug Fixes", "Improvements"]
+        categories = [
+            "New Features",
+            "Bug Fixes",
+            "Improvements",
+            "Documentation"
+        ]
         sections = []
 
         for category in categories:
@@ -199,6 +234,14 @@ def generate_release_notes(commits: list[str]) -> ReleaseNote:
         if not match:
             uncertainties.append(
                 f"Could not determine the change category for: {message}"
+            )
+            continue
+
+        description = match.group(3)
+
+        if is_vague_description(description):
+            uncertainties.append(
+                f"Commit needs clarification because its description is too vague: {message}"
             )
             continue
 

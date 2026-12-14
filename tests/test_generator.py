@@ -174,3 +174,61 @@ def test_category_based_ai_response_is_normalized(monkeypatch):
     assert len(result.sections) == 3
     assert result.sections[0].category == "New Features"
 
+def test_vague_prefixed_commit_is_rejected(monkeypatch):
+    monkeypatch.setattr(
+        "backend.generator.get_groq_api_key",
+        lambda: None
+    )
+
+    result = generate_release_notes(["feat: update flow"])
+
+    assert result.sections == []
+    assert any(
+        "too vague" in item.lower()
+        for item in result.uncertainties
+    )
+
+
+def test_documentation_commit_generation(monkeypatch):
+    mock_ai_response(monkeypatch, {
+        "title": "Version 1.2",
+        "summary": "Documentation has been updated.",
+        "sections": [
+            {
+                "category": "Documentation",
+                "items": ["Installation instructions updated"]
+            }
+        ],
+        "uncertainties": [],
+        "warnings": []
+    })
+
+    result = generate_release_notes([
+        "docs: update README installation instructions"
+    ])
+
+    assert len(result.sections) == 1
+    assert result.sections[0].category == "Documentation"
+    assert "Installation instructions updated" in result.sections[0].items
+
+
+def test_valid_detailed_commit_is_not_rejected(monkeypatch):
+    mock_ai_response(monkeypatch, {
+        "title": "Version 1.2",
+        "summary": "Google login has been added.",
+        "sections": [
+            {
+                "category": "New Features",
+                "items": ["Google login authentication added"]
+            }
+        ],
+        "uncertainties": [],
+        "warnings": []
+    })
+
+    result = generate_release_notes([
+        "feat: add Google login authentication"
+    ])
+
+    assert len(result.sections) == 1
+    assert result.sections[0].category == "New Features"

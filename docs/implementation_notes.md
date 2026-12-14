@@ -72,7 +72,7 @@ The system prompt defines the role of the model as a professional software relea
 
 The prompt instructs the model to:
 
-1. Categorize changes into New Features, Bug Fixes and Improvements.
+1. Categorize changes into New Features, Bug Fixes, Improvements and Documentation.
 2. Use simple, user-friendly language.
 3. Include only information supported by commit messages.
 4. Avoid inventing features or fixes.
@@ -96,6 +96,7 @@ The supported categories are:
 - New Features
 - Bug Fixes
 - Improvements
+- Documentation
 
 Each section must contain at least one item.
 
@@ -120,7 +121,8 @@ Before processing commit messages, the generator performs several checks.
 - The list cannot be empty.
 - Every commit must be a string.
 - Empty messages are excluded.
-- Supported conventional commit patterns are checked.
+- Supported conventional commit patterns are checked, including documentation commits.
+- Vague commit descriptions such as "update flow" are flagged for clarification instead of being treated as confirmed changes.
 - Certain instruction-like or suspicious patterns are detected and excluded.
 
 The suspicious-message detection is a basic safeguard. It does not guarantee protection against every possible prompt-injection attack.
@@ -147,6 +149,7 @@ The application handles:
 - Invalid input types.
 - Non-string commit messages.
 - Unsupported or unclear commit messages.
+- Vague commit descriptions flagged for clarification.
 - Suspicious instruction-like messages.
 - AI provider connection errors.
 - Model generation errors.
@@ -158,7 +161,7 @@ Errors and warnings are reported instead of silently returning an invalid result
 
 Pytest is used for automated testing.
 
-The current test suite contains nine tests:
+The current test suite contains twelve tests:
 
 | Test | Purpose |
 |---|---|
@@ -171,6 +174,9 @@ The current test suite contains nine tests:
 | Placeholder output | Checks removal of invalid placeholder items |
 | Duplicate categories | Checks category merging |
 | Category response normalization | Checks normalization of category-based AI responses |
+| Vague commit detection | Checks whether generic descriptions are flagged for clarification |
+| Documentation commit | Checks whether documentation changes receive the Documentation category |
+| Detailed commit validation | Checks that meaningful commit descriptions are not incorrectly rejected |
 
 The AI response is mocked in tests that need predictable output. This avoids depending on a running model for those test cases.
 
