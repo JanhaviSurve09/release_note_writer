@@ -7,7 +7,7 @@ Convert Git commit messages into clear, concise,
 user-friendly software release notes.
 
 RULES:
-1. Categorize changes into New Features, Bug Fixes, and Improvements.
+1. Categorize changes into New Features, Bug Fixes, Improvements, and Documentation.
 2. Use simple language.
 3. Only include information supported by commits.
 4. Never invent features, fixes, or improvements.
@@ -42,7 +42,7 @@ JSON REQUIREMENTS:
 - summary must be a non-empty string.
 - sections must be an array.
 - Each section must contain category and items.
-- category must be exactly New Features, Bug Fixes, or Improvements.
+- category must be exactly New Features, Bug Fixes, Improvements, or Documentation.
 - items must be an array of strings.
 - uncertainties and warnings must be arrays of strings.
 - If a category has no changes, omit that section.

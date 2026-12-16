@@ -15,11 +15,12 @@ Software developers often write technical Git commit messages that are difficult
 
 Release Note Writer simplifies this process by analysing commit messages using an AI language model and generating structured release notes.
 
-The application organizes changes into three categories:
+The application organizes changes into four categories:
 
 - New Features
 - Bug Fixes
 - Improvements
+- Documentation
 
 It also handles unclear and suspicious commit messages, validates AI-generated responses and supports exporting release notes in Markdown and JSON formats.
 
@@ -37,6 +38,9 @@ It also handles unclear and suspicious commit messages, validates AI-generated r
 - Removal of placeholder AI-generated items.
 - Markdown and JSON export.
 - Automated testing using Pytest.
+- Detection of vague commit descriptions and requests for clarification.
+- Separate categorization of documentation changes.
+- Improved handling of ambiguous and unsupported commits.
 
 ## Technology Stack
 
@@ -57,7 +61,7 @@ It also handles unclear and suspicious commit messages, validates AI-generated r
 
 1. The user enters Git commit messages.
 2. The application validates the input.
-3. Empty, unclear and suspicious messages are handled.
+3. Empty, suspicious and vague messages are handled or flagged for clarification.
 4. Supported commit messages are passed to the configured AI provider.
 5. The AI model generates release note content.
 6. The response is normalized into the expected structure when necessary.

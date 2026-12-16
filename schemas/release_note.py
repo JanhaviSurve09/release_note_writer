@@ -11,7 +11,8 @@ class ReleaseSection(BaseModel):
     category: Literal[
         "New Features",
         "Bug Fixes",
-        "Improvements"
+        "Improvements",
+        "Documentation"
     ]
 
     items: list[str] = Field(min_length=1)
